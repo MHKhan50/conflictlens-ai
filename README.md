@@ -1,5 +1,7 @@
 # ConflictLens AI
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25136320.svg)](https://doi.org/10.5281/zenodo.25136320)
+
 **A local-first multi-agent research assistant for conflict-related evidence analysis, civilian protection concerns, and International Humanitarian Law (IHL) research.**
 
 ConflictLens AI is a research prototype. It helps a human researcher organize supplied documents, distinguish claims from corroborated facts, identify uncertainty, and prepare an evidence-linked research brief.
