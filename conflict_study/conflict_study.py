@@ -103,6 +103,7 @@ def features(p: pd.DataFrame) -> pd.DataFrame:
 
 def run(raw: pd.DataFrame, out: str, n_boot: int = 500) -> dict:
     from sklearn.linear_model import Ridge
+    os.makedirs(out, exist_ok=True)
     P = features(panel(raw))
     last = P.month.max()
     test = P[P.month > last - pd.DateOffset(months=12)]
@@ -188,7 +189,7 @@ def figure(res: dict, path: str):
     def bars(a, vals, cis, title, lo=None):
         a.bar(x, vals, color=c)
         if cis:
-            err = np.array([[v - ci[0], ci[1] - v] if ci else [0, 0] for v, ci in zip(vals, cis)]).T
+            err = np.clip(np.array([[v - ci[0], ci[1] - v] if ci else [0, 0] for v, ci in zip(vals, cis)]).T, 0, None)
             a.errorbar(x, vals, yerr=err, fmt="none", ecolor="black", capsize=3, lw=1)
         a.set_xticks(x, k); a.set_title(title, fontsize=10)
         if lo is not None:
@@ -215,13 +216,58 @@ def figure(res: dict, path: str):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--out", default="conflict_study/results")
     ap.add_argument("--raw", default=None, help="use a saved raw CSV instead of downloading")
-    ap.add_argument("--boot", type=int, default=500); a = ap.parse_args()
+    ap.add_argument("--boot", type=int, default=500)
+    ap.add_argument("--rolling", action="store_true", help="rolling-origin study over four test years"); a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     raw = pd.read_csv(a.raw) if a.raw else get(a.out)
     try:
-        res = run(raw, a.out, a.boot); figure(res, os.path.join(a.out, "conflict_forecast.png"))
+        if a.rolling:
+            rolling_figure(rolling(raw, a.out, n_boot=a.boot), os.path.join(a.out, "conflict_rolling.png"))
+        else:
+            res = run(raw, a.out, a.boot); figure(res, os.path.join(a.out, "conflict_forecast.png"))
     except Exception as e:  # noqa: BLE001
         print("analysis failed; raw table saved for offline analysis:", repr(e), flush=True)
+
+
+
+def rolling(raw: pd.DataFrame, out: str, offsets=(0, 12, 24, 36), n_boot: int = 200) -> dict:
+    """Rolling origin: the same study with the test year ending 0, 12, 24 and 36 months before the last month,
+    each trained only on data before its own test year. Shows whether one test year was a lucky one."""
+    end = pd.to_datetime(raw["reference_period_start"]).max()
+    res = {}
+    for off in offsets:
+        cut = end - pd.DateOffset(months=off)
+        sub = raw[pd.to_datetime(raw["reference_period_start"]) <= cut]
+        r = run(sub, os.path.join(out, f"origin_minus_{off}"), n_boot)
+        res[f"{r['test_months'][0]} to {r['test_months'][1]}"] = {
+            "test_rows": r["test_rows"], "share_with_deaths": r["share_area_months_with_deaths"],
+            "results": {k: {m: v[m] for m in ("mae", "mae_ci95", "auroc_any_deaths", "auroc_ci95", "share_of_deaths_in_top5pct_predicted")}
+                        for k, v in r["results"].items()},
+            "ridge_minus_baseline_ci95": r["ridge_minus_baseline_ci95"], "onset": r["onset"]}
+    with open(os.path.join(out, "rolling_summary.json"), "w") as fh:
+        json.dump(res, fh, indent=1)
+    return res
+
+
+def rolling_figure(res: dict, path: str):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    win = sorted(res); k = list(res[win[0]]["results"]); x = np.arange(len(win))
+    fig, ax = plt.subplots(1, 3, figsize=(15, 4.3))
+    for i, m in enumerate(k):
+        for a, key in ((ax[0], "auroc_any_deaths"), (ax[1], "mae")):
+            v = np.array([res[w]["results"][m][key] or 0.5 for w in win])
+            ci = [res[w]["results"][m].get(key.replace("_any_deaths", "") + "_ci95") for w in win]
+            err = np.clip(np.array([[vv - c[0], c[1] - vv] if c else [0, 0] for vv, c in zip(v, ci)]).T, 0, None)
+            a.errorbar(x + (i - 2) * 0.06, v, yerr=err, fmt="o-", color=COL[i], capsize=2, label=m)
+        ax[2].plot(x, [res[w]["onset"]["auroc"][m] or 0.5 for w in win], "o-", color=COL[i], label=m)
+    for a, t in zip(ax, ("AUROC, any deaths next month", "Mean absolute error (lower is better)", "Onset AUROC (no deaths in past 12 months)")):
+        a.set_xticks(x, [w.replace(" to ", "\nto ") for w in win], fontsize=8); a.set_title(t, fontsize=10)
+        a.spines[["top", "right"]].set_visible(False); a.grid(axis="y", alpha=0.3)
+    ax[0].axhline(0.5, color="black", lw=0.8, ls="--"); ax[2].axhline(0.5, color="black", lw=0.8, ls="--"); ax[0].legend(fontsize=8, frameon=False)
+    fig.suptitle("Rolling origin: four test years, each model trained only on earlier months")
+    fig.tight_layout(); fig.savefig(path, dpi=160)
 
 
 if __name__ == "__main__":

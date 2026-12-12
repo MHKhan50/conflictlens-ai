@@ -29,3 +29,15 @@ def test_run(tmp_path):
     assert "auroc_ridge" in res["per_country"]["YEM"]
     assert 0 < R["ridge"]["share_of_deaths_in_top5pct_predicted"] <= 1
     cs.figure(res, str(tmp_path / "f.png"))
+
+
+def test_rolling(tmp_path):
+    rng = np.random.default_rng(1); rows = []
+    for a in range(12):
+        for m in pd.date_range("2018-01-01", "2024-12-01", freq="MS"):
+            f = int(rng.poisson(2 if a % 2 else 0.1))
+            rows.append({"location_code": "YEM", "admin2_code": f"A{a}", "event_type": "political_violence", "events": f + 1,
+                         "fatalities": f, "reference_period_start": m.strftime("%Y-%m-%dT00:00:00")})
+    res = cs.rolling(pd.DataFrame(rows), str(tmp_path), offsets=(0, 12), n_boot=10)
+    assert len(res) == 2 and all("ridge" in v["results"] for v in res.values())
+    cs.rolling_figure(res, str(tmp_path / "r.png"))
