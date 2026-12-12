@@ -39,10 +39,11 @@ the 5% of area-months each forecast ranks highest; and an *onset* test on area-m
 
 1. **Violence is extremely concentrated.** 94% of all political-violence deaths in the panel fall in 5% of
    area-months. Every forecast that uses the past captures about 61-62% of next month's deaths in its top 5%.
-2. **Ridge is best, by a small and real margin.** Paired with each baseline over the same resampled areas, ridge
-   lowers MAE (by 0.6-1.1 deaths per area-month against *last*, 1.1-2.3 against *mean12*) and raises AUROC
-   (+0.011 to +0.016 against *mean12*, the strongest baseline). It does not put more deaths into the top 5%: for
-   targeting a short list of districts, last month's count does as well.
+2. **Ridge ranks best in every year; its lower error does not hold up.** Over four test years (rolling origin,
+   below) ridge has the highest AUROC each year, and its paired gain over *mean12*, the strongest baseline, is
+   +0.008 to +0.016 with intervals above zero every time. Its MAE advantage over *last* and *mean3* is clear only
+   in the latest year; in the three earlier years those intervals include zero. It never puts more deaths into the
+   top 5% than *mean3*: for targeting a short list of districts, a three-month average does as well.
 3. **MAE rewards saying nothing.** Predicting zero deaths everywhere beats *last* or *mean3* on MAE in 8 of 14
    countries (AFG, COD, MLI, NGA, SDN, SOM, SYR, YEM), because most area-months have no deaths. The 12-month mean
    is worst overall on MAE, and in PSE (76.8 against 5.9 for *mean3*) it carries an earlier peak forward. Ranking
@@ -54,7 +55,23 @@ the 5% of area-months each forecast ranks highest; and an *onset* test on area-m
 5. **Countries differ.** Ridge AUROC ranges from 0.71 (AFG) and 0.75 (MLI) to 0.91 (UKR) and 0.93 (BFA). In UKR,
    ridge has worse MAE (18.7) than *last* (14.6): on a log scale it under-predicts the largest counts.
 
-**Limits.** One test year (a rolling-origin check over four test years is in `notebooks/conflict_forecast_rolling_cpu.ipynb`).
+**Rolling origin.** The same study repeated for four test years, each model trained only on earlier months
+(`notebooks/conflict_forecast_rolling_cpu.ipynb`, `conflict_study/results/rolling_summary.json`):
+
+![AUROC, MAE and onset AUROC for four test years](conflict_study/results/conflict_rolling.png)
+
+| Test year (Dec-Nov) | AUROC last / mean3 / mean12 / ridge | MAE last / mean3 / ridge | Deaths in top 5%, mean3 / ridge | Onset AUROC, ridge |
+|---|---|---|---|---|
+| 2022-23 | 0.754 / 0.819 / 0.857 / **0.870** | 5.88 / 5.50 / 5.61 | 65.8% / 63.6% | 0.53 |
+| 2023-24 | 0.770 / 0.830 / 0.865 / **0.876** | 5.79 / 6.08 / 6.43 | 76.9% / 76.7% | 0.56 |
+| 2024-25 | 0.768 / 0.829 / 0.861 / **0.874** | 6.42 / 6.48 / 6.18 | 72.8% / 72.7% | 0.59 |
+| 2025-26 | 0.757 / 0.816 / 0.850 / **0.863** | 5.07 / 4.89 / **4.21** | 62.2% / 61.2% | 0.58 |
+
+The ranking of forecasts by AUROC is the same in all four years, and onset stays close to chance (0.53-0.59). The
+order by MAE changes from year to year.
+
+**Limits.** Per-country results and the onset split are for the latest test year; the rolling check covers the
+pooled results.
 ACLED-derived counts depend on reporting, which is thinner in remote and inaccessible areas; quiet may mean
 unreported. Admin-2 boundaries and coverage differ by country. The forecasts are deliberately simple; this is a
 baseline study, not an early-warning system, and it is not intended for any operational use.
