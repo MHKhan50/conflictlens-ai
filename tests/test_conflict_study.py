@@ -19,8 +19,13 @@ def test_run(tmp_path):
                 rows.append({"location_code": "YEM" if a < 10 else "SDN", "admin2_code": f"A{a}", "event_type": et,
                              "events": int(rng.poisson(level + 1)), "fatalities": int(rng.poisson(level)) if et == "political_violence" else 0,
                              "reference_period_start": m.strftime("%Y-%m-%dT00:00:00")})
-    res = cs.run(pd.DataFrame(rows), str(tmp_path))
+    res = cs.run(pd.DataFrame(rows), str(tmp_path), n_boot=30)
     R = res["results"]
     assert R["mean12"]["mae"] < R["zero"]["mae"]
     assert R["ridge"]["auroc_any_deaths"] > 0.6
+    lo, hi = R["ridge"]["auroc_ci95"]
+    assert lo <= R["ridge"]["auroc_any_deaths"] <= hi
+    assert "onset" in res and res["onset"]["rows"] >= 0
+    assert "auroc_ridge" in res["per_country"]["YEM"]
+    assert 0 < R["ridge"]["share_of_deaths_in_top5pct_predicted"] <= 1
     cs.figure(res, str(tmp_path / "f.png"))
