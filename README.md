@@ -6,6 +6,59 @@ ConflictLens AI is a research prototype. It helps a human researcher organize su
 
 It is **not** a weapon, targeting system, military decision system, legal authority, or real-time operational intelligence tool. It does not recommend attacks, select targets, track combatants, or provide tactical guidance.
 
+## Results: how predictable is next month's conflict violence, district by district?
+
+**Question.** Humanitarian planners often assume that where people were killed last month, people will be killed
+next month. How far does that carry, which simple forecast is best, and can any of them see violence coming in a
+district that has been quiet?
+
+**Data.** HDX HAPI conflict events (monthly ACLED-derived counts of events and fatalities per admin-2 area) for 14
+countries with humanitarian response plans: AFG, BFA, COD, ETH, HTI, MLI, MMR, NGA, PSE, SDN, SOM, SYR, UKR, YEM;
+2,446 areas. The raw table is downloaded at run time under the source's terms and is not committed.
+
+**Method.** Target: political-violence fatalities in an area in the next month. Forecasts use only months up to the
+current one: *zero* (no deaths), *last* (last month), *mean3* and *mean12* (means of the last 3 and 12 months), and
+*ridge* (ridge regression on log counts of the last 12 months, events in the last 3 months and the country, trained
+only on months before the test year). Test year: December 2025 to November 2026, 29,352 area-months, 21.7% with any
+deaths. Scores: mean absolute error (MAE); AUROC for "any deaths next month"; the share of next month's deaths in
+the 5% of area-months each forecast ranks highest; and an *onset* test on area-months with no deaths in the previous
+12 months. 95% intervals from 500 resamples of areas. Code: `conflict_study/conflict_study.py`; Kaggle notebook
+`notebooks/conflict_forecast_onset_cpu.ipynb`; numbers in `conflict_study/results/summary.json`.
+
+![MAE, AUROC, onset AUROC and AUROC by country](conflict_study/results/conflict_forecast.png)
+
+| Forecast | MAE (95% CI) | AUROC any deaths (95% CI) | Deaths in top 5% ranked | Onset AUROC |
+|---|---|---|---|---|
+| zero | 5.55 (4.15-7.75) | 0.50 | 5% | 0.50 |
+| last | 5.07 (4.39-6.08) | 0.757 (0.745-0.768) | 61.2% | 0.50 |
+| mean3 | 4.89 (4.20-5.84) | 0.816 (0.805-0.826) | 62.2% | 0.50 |
+| mean12 | 5.82 (4.82-7.09) | 0.850 (0.842-0.859) | 61.0% | 0.50 |
+| ridge | **4.21** (3.43-5.33) | **0.863** (0.855-0.871) | 61.2% | **0.58** |
+
+**Findings.**
+
+1. **Violence is extremely concentrated.** 94% of all political-violence deaths in the panel fall in 5% of
+   area-months. Every forecast that uses the past captures about 61-62% of next month's deaths in its top 5%.
+2. **Ridge is best, by a small and real margin.** Paired with each baseline over the same resampled areas, ridge
+   lowers MAE (by 0.6-1.1 deaths per area-month against *last*, 1.1-2.3 against *mean12*) and raises AUROC
+   (+0.011 to +0.016 against *mean12*, the strongest baseline). It does not put more deaths into the top 5%: for
+   targeting a short list of districts, last month's count does as well.
+3. **MAE rewards saying nothing.** Predicting zero deaths everywhere beats *last* or *mean3* on MAE in 8 of 14
+   countries (AFG, COD, MLI, NGA, SDN, SOM, SYR, YEM), because most area-months have no deaths. The 12-month mean
+   is worst overall on MAE, and in PSE (76.8 against 5.9 for *mean3*) it carries an earlier peak forward. Ranking
+   metrics, not MAE, show whether a forecast is useful.
+4. **New violence is barely predictable.** 38% of test area-months had no deaths in the past year; 4.3% of them have
+   deaths next month, 1.7% of all deaths. Persistence forecasts are blind there by construction (AUROC 0.50), and
+   ridge, which also sees recent events and the country, reaches only 0.58. The forecasts work by remembering where
+   violence is, not by anticipating where it starts.
+5. **Countries differ.** Ridge AUROC ranges from 0.71 (AFG) and 0.75 (MLI) to 0.91 (UKR) and 0.93 (BFA). In UKR,
+   ridge has worse MAE (18.7) than *last* (14.6): on a log scale it under-predicts the largest counts.
+
+**Limits.** One test year (a rolling-origin check over four test years is in `notebooks/conflict_forecast_rolling_cpu.ipynb`).
+ACLED-derived counts depend on reporting, which is thinner in remote and inaccessible areas; quiet may mean
+unreported. Admin-2 boundaries and coverage differ by country. The forecasts are deliberately simple; this is a
+baseline study, not an early-warning system, and it is not intended for any operational use.
+
 ## Features
 
 - Runs locally with Ollama.

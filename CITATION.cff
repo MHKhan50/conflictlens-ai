@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
-title: "ConflictLens AI: local multi-agent assistant for evidence analysis in humanitarian-law research"
-version: 0.1.0
-date-released: 2026-11-25
+title: "ConflictLens AI: how predictable is next month's conflict violence, district by district?"
+version: 0.2.0
+date-released: 2026-12-12
 type: software
 license: MIT
 repository-code: "https://github.com/MHKhan50/conflictlens-ai"
@@ -11,7 +11,19 @@ authors:
     given-names: Muzammal
     affiliation: "Independent researcher, Glasgow, United Kingdom"
     orcid: "https://orcid.org/0009-0001-2570-5686"
+abstract: >-
+  Baseline study of next-month political-violence fatalities in 2,446 admin-2 areas of 14 humanitarian-response
+  countries (HDX HAPI, ACLED-derived; test year December 2025 to November 2026). 94% of deaths fall in 5% of
+  area-months. Ridge regression on recent counts beats persistence and moving averages (AUROC 0.863 vs 0.850 for the
+  12-month mean; lowest MAE), but every history-based forecast captures the same 61-62% of next month's deaths in its
+  top 5%, predicting zero beats persistence on MAE in 8 of 14 countries, and violence in areas quiet for a year is
+  barely predictable (onset AUROC 0.58). The repository also holds a local multi-agent assistant for evidence analysis.
 keywords:
+  - conflict forecasting
+  - humanitarian data
+  - HDX HAPI
+  - ACLED
+  - evaluation
   - multi-agent systems
   - LLM agents
   - evidence analysis
