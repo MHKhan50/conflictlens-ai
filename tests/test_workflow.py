@@ -9,6 +9,7 @@ def test_system_prompt_sets_safe_research_scope():
 
 def test_workflow_rejects_empty_agent_responses():
     import inspect
+
     from conflict_lens.workflow import run_workflow
 
     source = inspect.getsource(run_workflow)

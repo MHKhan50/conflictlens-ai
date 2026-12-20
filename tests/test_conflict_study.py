@@ -16,9 +16,16 @@ def test_run(tmp_path):
         level = rng.gamma(1.0, 3.0) if a % 2 else 0.2
         for m in months:
             for et in ("political_violence", "demonstration"):
-                rows.append({"location_code": "YEM" if a < 10 else "SDN", "admin2_code": f"A{a}", "event_type": et,
-                             "events": int(rng.poisson(level + 1)), "fatalities": int(rng.poisson(level)) if et == "political_violence" else 0,
-                             "reference_period_start": m.strftime("%Y-%m-%dT00:00:00")})
+                rows.append(
+                    {
+                        "location_code": "YEM" if a < 10 else "SDN",
+                        "admin2_code": f"A{a}",
+                        "event_type": et,
+                        "events": int(rng.poisson(level + 1)),
+                        "fatalities": int(rng.poisson(level)) if et == "political_violence" else 0,
+                        "reference_period_start": m.strftime("%Y-%m-%dT00:00:00"),
+                    }
+                )
     res = cs.run(pd.DataFrame(rows), str(tmp_path), n_boot=30)
     R = res["results"]
     assert R["mean12"]["mae"] < R["zero"]["mae"]
@@ -32,12 +39,21 @@ def test_run(tmp_path):
 
 
 def test_rolling(tmp_path):
-    rng = np.random.default_rng(1); rows = []
+    rng = np.random.default_rng(1)
+    rows = []
     for a in range(12):
         for m in pd.date_range("2018-01-01", "2024-12-01", freq="MS"):
             f = int(rng.poisson(2 if a % 2 else 0.1))
-            rows.append({"location_code": "YEM", "admin2_code": f"A{a}", "event_type": "political_violence", "events": f + 1,
-                         "fatalities": f, "reference_period_start": m.strftime("%Y-%m-%dT00:00:00")})
+            rows.append(
+                {
+                    "location_code": "YEM",
+                    "admin2_code": f"A{a}",
+                    "event_type": "political_violence",
+                    "events": f + 1,
+                    "fatalities": f,
+                    "reference_period_start": m.strftime("%Y-%m-%dT00:00:00"),
+                }
+            )
     res = cs.rolling(pd.DataFrame(rows), str(tmp_path), offsets=(0, 12), n_boot=10)
     assert len(res) == 2 and all("ridge" in v["results"] for v in res.values())
     cs.rolling_figure(res, str(tmp_path / "r.png"))

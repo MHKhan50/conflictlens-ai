@@ -1,5 +1,7 @@
 # ConflictLens AI
 
+[![CI](https://github.com/MHKhan50/conflictlens-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/MHKhan50/conflictlens-ai/actions/workflows/ci.yml)
+
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25136320.svg)](https://doi.org/10.5281/zenodo.25136320)
 
 **A local-first multi-agent research assistant for conflict-related evidence analysis, civilian protection concerns, and International Humanitarian Law (IHL) research.**
@@ -205,6 +207,18 @@ Use a documented annotation protocol and report limitations. Do not claim legal-
 ## Licence
 
 MIT. See `LICENSE`.
+
+## Development
+
+```bash
+make install   # dependencies
+make test      # unit tests
+make lint      # ruff lint and format check
+make run       # open the app at http://localhost:8501
+make docker    # build and run the container
+```
+
+Every push runs lint and tests on Python 3.10 and 3.12 (GitHub Actions).
 
 ## Authors
 

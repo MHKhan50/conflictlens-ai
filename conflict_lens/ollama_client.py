@@ -1,11 +1,14 @@
 import os
+
 import requests
 from dotenv import load_dotenv
 
 load_dotenv()
 
+
 class OllamaError(RuntimeError):
     pass
+
 
 def chat(model: str, system: str, user: str) -> str:
     base = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434").rstrip("/")
@@ -25,8 +28,6 @@ def chat(model: str, system: str, user: str) -> str:
         data = response.json()
         return data["message"]["content"].strip()
     except requests.RequestException as exc:
-        raise OllamaError(
-            f"Could not reach Ollama at {base}. Is Ollama running? Details: {exc}"
-        ) from exc
+        raise OllamaError(f"Could not reach Ollama at {base}. Is Ollama running? Details: {exc}") from exc
     except (KeyError, ValueError) as exc:
         raise OllamaError(f"Unexpected response from Ollama: {exc}") from exc

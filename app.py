@@ -1,7 +1,9 @@
-import streamlit as st
 from pathlib import Path
-from conflict_lens.workflow import run_workflow
+
+import streamlit as st
+
 from conflict_lens.ollama_client import OllamaError
+from conflict_lens.workflow import run_workflow
 
 st.set_page_config(page_title="ConflictLens AI", page_icon="🔎", layout="wide")
 st.title("🔎 ConflictLens AI")
@@ -34,8 +36,9 @@ with left:
     st.subheader("Source material")
     source = st.text_area(
         "Paste reports below. Label each source clearly, e.g. [S1: report title, date, URL].",
-        key="source_text", height=300,
-        placeholder="[S1: Publisher, date, URL]\\nPaste source text here..."
+        key="source_text",
+        height=300,
+        placeholder="[S1: Publisher, date, URL]\\nPaste source text here...",
     )
 with right:
     st.subheader("Getting started")
@@ -57,8 +60,10 @@ if st.button("▶ Run analysis", type="primary", use_container_width=True):
     else:
         status = st.empty()
         try:
+
             def progress(stage, model):
                 status.info(f"{stage} — `{model}`")
+
             with st.spinner("Running the local agent workflow..."):
                 results = run_workflow(source, question, progress)
             status.success("Analysis complete. Human verification is required.")
@@ -70,14 +75,14 @@ if st.button("▶ Run analysis", type="primary", use_container_width=True):
                         data=content,
                         file_name=heading.lower().replace(" ", "_") + ".md",
                         mime="text/markdown",
-                        key="download_" + heading
+                        key="download_" + heading,
                     )
             combined = "\\n\\n".join(f"# {k}\\n\\n{v}" for k, v in results.items())
             st.download_button(
                 "Download complete analysis",
                 data=combined,
                 file_name="conflictlens_research_brief.md",
-                mime="text/markdown"
+                mime="text/markdown",
             )
         except OllamaError as exc:
             st.error(str(exc))
