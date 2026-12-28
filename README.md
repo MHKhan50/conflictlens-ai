@@ -59,6 +59,17 @@ the 5% of area-months each forecast ranks highest; and an *onset* test on area-m
 5. **Countries differ.** Ridge AUROC ranges from 0.71 (AFG) and 0.75 (MLI) to 0.91 (UKR) and 0.93 (BFA). In UKR,
    ridge has worse MAE (18.7) than *last* (14.6): on a log scale it under-predicts the largest counts.
 
+**Use it: next month's watchlist.**
+
+```bash
+python -m conflict_lens.watchlist hapi_conflict_events.csv --country SDN --top 20 --out watchlist.csv
+```
+
+Ranks areas by the 3-month average of political-violence deaths, the forecast that matched the best model on the
+top-5% list (finding 2) and can be checked by hand, and states that it is a ranking, not a forecast of numbers
+(finding 3). Areas with no deaths for a year but events in the last three months are listed apart as "quiet but
+active", because no forecast here can see new violence (finding 4). For protection and aid planning only.
+
 **Rolling origin.** The same study repeated for four test years, each model trained only on earlier months
 (`notebooks/conflict_forecast_rolling_cpu.ipynb`, `conflict_study/results/rolling_summary.json`):
 
