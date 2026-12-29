@@ -192,7 +192,7 @@ conflictlens-ai/
 └── requirements.txt
 ```
 
-## Suggested evaluation for the paper
+## Planned evaluation
 
 - Claim extraction precision/recall on a manually annotated, public, non-sensitive corpus.
 - Source attribution accuracy.
