@@ -252,7 +252,7 @@ A code-only tool for researchers who have collected public reports (CSV/JSON wit
 Atom files they saved):
 
 ```bash
-python -m conflict_lens.claims_cli reports.csv saved_feed.xml --names private_names.txt --docx --out out
+python -m conflict_lens.claims_cli reports.csv saved_feed.xml --names private_names.txt --docx --pdf --out out
 ```
 
 - pulls claims out of each report: who says it, what happened, how many, where and when
@@ -265,5 +265,10 @@ python -m conflict_lens.claims_cli reports.csv saved_feed.xml --names private_na
   summary in English, Roman Urdu and Arabic
 - checks that figures survive translation (Arabic and Persian digits are read)
 - masks private names, e-mails and phone numbers, and keeps a dated, hashed archive of every source used
+
+- a research brief (Markdown and PDF) listing protected places mentioned (hospitals, schools, aid, shelters), the
+  humanitarian-law principles a reader may want to look at for each claim (an outline, never a legal finding), and
+  what is not known
+- questions about positions, movements or targets are declined by `refuse_operational`
 
 For research only; it gives no operational advice.

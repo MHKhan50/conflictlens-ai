@@ -16,6 +16,7 @@ def main(argv=None) -> int:
     ap.add_argument("--names", type=Path, help="text file of private names to mask, one per line")
     ap.add_argument("--out", type=Path, default=Path("out"))
     ap.add_argument("--docx", action="store_true")
+    ap.add_argument("--pdf", action="store_true", help="also write the research brief as PDF")
     a = ap.parse_args(argv)
     reports = [r for p in a.reports for r in C.read_reports(p)]
     names = a.names.read_text(encoding="utf-8").split("\n") if a.names else None
@@ -30,6 +31,10 @@ def main(argv=None) -> int:
     (a.out / "summary.txt").write_text("\n\n".join(C.summary(cs, k) for k in ("en", "ur", "ar")), encoding="utf-8")
     C.to_csv(cs, a.out / "cards.csv")
     C.archive(reports, a.out / "archive.jsonl")
+    md = C.brief_md(cs)
+    (a.out / "brief.md").write_text(md, encoding="utf-8")
+    if a.pdf:
+        C.to_pdf(md, a.out / "brief.pdf")
     if a.docx:
         C.to_docx(cs, a.out / "cards.docx")
     print(C.summary(cs))

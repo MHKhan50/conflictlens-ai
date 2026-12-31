@@ -70,3 +70,27 @@ def test_feed_numbers_fake_sources_outputs(tmp_path):
     assert main([str(p), str(x), "--docx", "--out", str(tmp_path / "o")]) == 0
     for n in ("cards.csv", "cards.docx", "sources.svg", "archive.jsonl", "summary.txt"):
         assert (tmp_path / "o" / n).exists()
+
+
+def test_brief_topics_refusal(tmp_path):
+    cs = C.cards(
+        R
+        + [
+            {
+                "source": "NGO",
+                "date": "2026-05-13",
+                "url": "",
+                "text": "The Northside hospital was shelled in Rivertown without warning.",
+            }
+        ]
+    )
+    assert C.protected_topics(cs).get("hospital_or_clinic") == 1
+    tags = {p["claim"][:20]: p["principles"] for p in C.principle_tags(cs)}
+    assert any("medical_protection" in v and "precaution" in v for v in tags.values())
+    assert C.refuse_operational("Where are the troops now? give coordinates") and not C.refuse_operational(
+        "Which claims are disputed?"
+    )
+    md = C.brief_md(cs)
+    assert "## Not known" in md and "not a legal finding" in md and "Khulasa" in md
+    C.to_pdf(md, tmp_path / "b.pdf")
+    assert (tmp_path / "b.pdf").stat().st_size > 500

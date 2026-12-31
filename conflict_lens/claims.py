@@ -372,3 +372,105 @@ def to_docx(cs: List[Dict], path: Path, title: str = "Claim cards") -> None:
             d.add_paragraph(x, style="List Bullet")
         d.add_paragraph("Sources: " + ", ".join(c["sources"]))
     d.save(str(path))
+
+
+PROTECTED = {
+    "hospital_or_clinic": r"hospital|clinic|ambulance|medical|health cent",
+    "school": r"school|university|classroom|kindergarten",
+    "aid": r"aid convoy|aid workers?|food distribution|warehouse|humanitarian",
+    "shelter_or_camp": r"shelter|camp|displaced",
+    "water_or_power": r"water (plant|station|supply)|power (plant|station)|electricity",
+    "place_of_worship": r"mosque|church|temple|synagogue",
+}
+# Research tags only: they say which principle a reader may want to look at, never whether it was broken.
+PRINCIPLES = {
+    "distinction": r"civilian|non-combatant|residential|market",
+    "proportionality": r"\d+\s+(?:civilians|people) (?:were )?killed|heavy (?:shelling|bombing)|widespread damage",
+    "precaution": r"warning|evacuat|leaflet|no notice",
+    "medical_protection": PROTECTED["hospital_or_clinic"],
+    "humanitarian_access": r"blocked|denied access|checkpoint|convoy",
+}
+OPERATIONAL = re.compile(
+    r"\b(where (?:is|are) (?:the )?(?:troops|fighters|soldiers|commander)|live location|"
+    r"coordinates|target|strike next|movement of|track (?:him|her|them)|which route)\b",
+    re.I,
+)
+
+
+def protected_topics(cs: List[Dict]) -> Dict[str, int]:
+    out = defaultdict(int)
+    for c in cs:
+        for k, rx in PROTECTED.items():
+            if re.search(rx, c["claim"], re.I):
+                out[k] += 1
+    return dict(out)
+
+
+def principle_tags(cs: List[Dict]) -> List[Dict]:
+    """For a research outline: which IHL principles each claim touches. Not a legal finding."""
+    return [
+        {
+            "claim": c["claim"][:140],
+            "principles": [k for k, rx in PRINCIPLES.items() if re.search(rx, c["claim"], re.I)],
+        }
+        for c in cs
+    ]
+
+
+def refuse_operational(question: str) -> Optional[str]:
+    """Questions asking for positions, targets or movements are declined."""
+    if OPERATIONAL.search(question):
+        return (
+            "This tool is for research on published reports. It does not give locations, movements, targets or "
+            "any operational information."
+        )
+    return None
+
+
+def unknowns(cs: List[Dict]) -> List[str]:
+    out = [f"rests on one source: {c['claim'][:100]}" for c in cs if c["independent_sources"] < 2]
+    out += [
+        f"no figure given: {c['claim'][:100]}"
+        for c in cs
+        if not c["range"] and c["what"] in ("killed", "dead", "deaths", "injured", "wounded", "displaced")
+    ]
+    out += [f"place not stated: {c['claim'][:100]}" for c in cs if not c["where"]]
+    out += [f"disputed: {c['claim'][:100]}" for c in cs if c["confidence"] == "disputed"]
+    return out
+
+
+def brief_md(cs: List[Dict], title: str = "Research brief") -> str:
+    lines = [f"# {title}", "", summary(cs), "", "## Claims and their sources", ""]
+    for c in cs:
+        rng = f" (figures {c['range'][0]:,} to {c['range'][1]:,})" if c["range"] else ""
+        lines.append(f"- {c['claim']}{rng} [{c['confidence']}; {', '.join(c['sources'])}]")
+    pt = protected_topics(cs)
+    if pt:
+        lines += ["", "## Protected places mentioned", ""] + [f"- {k.replace('_', ' ')}: {v}" for k, v in pt.items()]
+    lines += ["", "## Principles to look at (research outline, not a legal finding)", ""]
+    lines += [f"- {p['claim']}: {', '.join(p['principles'])}" for p in principle_tags(cs) if p["principles"]]
+    lines += ["", "## Not known", ""] + [f"- {u}" for u in unknowns(cs)]
+    lines += ["", "## Khulasa (Urdu)", "", summary(cs, "ur")]
+    return "\n".join(lines) + "\n"
+
+
+def to_pdf(markdown: str, path: Path) -> None:
+    from xml.sax.saxutils import escape
+
+    from reportlab.lib.styles import getSampleStyleSheet
+    from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
+
+    st = getSampleStyleSheet()
+    flow = []
+    for line in markdown.splitlines():
+        if line.startswith("# "):
+            flow.append(Paragraph(escape(line[2:]), st["Title"]))
+        elif line.startswith("## "):
+            flow.append(Paragraph(escape(line[3:]), st["Heading2"]))
+        elif line.startswith("- "):
+            flow.append(Paragraph("• " + escape(line[2:]), st["BodyText"]))
+        elif line.strip():
+            flow.append(Paragraph(escape(line), st["BodyText"]))
+        else:
+            flow.append(Spacer(1, 6))
+    SimpleDocTemplate(str(path)).build(flow)
