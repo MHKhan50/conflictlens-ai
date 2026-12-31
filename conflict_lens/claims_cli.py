@@ -1,0 +1,41 @@
+"""python -m conflict_lens.claims_cli reports.csv|feed.xml [--names names.txt] [--out out] [--docx]"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from . import claims as C
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(prog="conflict_lens.claims_cli")
+    ap.add_argument("reports", type=Path, nargs="+", help="CSV/JSON of reports or saved RSS/Atom files")
+    ap.add_argument("--names", type=Path, help="text file of private names to mask, one per line")
+    ap.add_argument("--out", type=Path, default=Path("out"))
+    ap.add_argument("--docx", action="store_true")
+    a = ap.parse_args(argv)
+    reports = [r for p in a.reports for r in C.read_reports(p)]
+    names = a.names.read_text(encoding="utf-8").split("\n") if a.names else None
+    names = [n.strip() for n in names or [] if n.strip()]
+    cs = C.cards(reports, names)
+    a.out.mkdir(parents=True, exist_ok=True)
+    (a.out / "cards.json").write_text(json.dumps(cs, indent=1, ensure_ascii=False), encoding="utf-8")
+    (a.out / "timeline.json").write_text(json.dumps(C.timeline(cs), indent=1, ensure_ascii=False), encoding="utf-8")
+    edges = C.pickups(reports)
+    (a.out / "sources.svg").write_text(C.graph_svg(edges, sorted({r["source"] for r in reports})), encoding="utf-8")
+    (a.out / "confidence.svg").write_text(C.confidence_chart_svg(cs), encoding="utf-8")
+    (a.out / "summary.txt").write_text("\n\n".join(C.summary(cs, k) for k in ("en", "ur", "ar")), encoding="utf-8")
+    C.to_csv(cs, a.out / "cards.csv")
+    C.archive(reports, a.out / "archive.jsonl")
+    if a.docx:
+        C.to_docx(cs, a.out / "cards.docx")
+    print(C.summary(cs))
+    print(f"written to {a.out}/")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

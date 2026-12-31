@@ -245,3 +245,25 @@ Every push runs lint and tests on Python 3.10 and 3.12 (GitHub Actions).
 **Muzammal Hussain**
 
 Software engineer, data scientist and AI researcher based in Glasgow, United Kingdom (ORCID: [0009-0001-2570-5686](https://orcid.org/0009-0001-2570-5686)).
+
+## Claim cards: who said it first and who repeated whom
+
+A code-only tool for researchers who have collected public reports (CSV/JSON with `source,date,url,text`, or RSS and
+Atom files they saved):
+
+```bash
+python -m conflict_lens.claims_cli reports.csv saved_feed.xml --names private_names.txt --docx --out out
+```
+
+- pulls claims out of each report: who says it, what happened, how many, where and when
+- joins claims that describe the same event in different words
+- finds who carries whose story (named citation or shared wording), so a copied report never counts as a second
+  independent source; a test adds copy sites and checks that the count does not rise
+- shows each figure as a range and how it changed over time, with the first source that reported it
+- a card per claim: sources, independent count, contradictions, confidence (corroborated, unconfirmed, disputed)
+- a source graph and a confidence chart in the four project colours, a timeline, CSV and Word export, and a short
+  summary in English, Roman Urdu and Arabic
+- checks that figures survive translation (Arabic and Persian digits are read)
+- masks private names, e-mails and phone numbers, and keeps a dated, hashed archive of every source used
+
+For research only; it gives no operational advice.
