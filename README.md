@@ -265,6 +265,26 @@ of the meaningful words in common. The joined entry keeps:
 
 The ledger counts a claim once across the three tools. It does not decide whether the claim is true.
 
+## Researcher's page and documents
+
+```bash
+python -m conflict_lens.claims_cli reports.json --page          # out/cards.html
+python -m conflict_lens.claims_cli documents/ --page --ocr-lang ara+urd+eng   # PDFs, Word, scans and photos
+```
+
+`cards.html` is one offline page with every claim card. It has:
+- filters by confidence and place, and a search box;
+- each card's sources, first report, figure history, contradictions and links (only http and https links are made
+  clickable);
+- a notes box for each card, kept in the browser.
+
+A folder of PDF, Word, text and image files can be read directly:
+- **Text PDFs:** read with pypdf.
+- **Scanned PDFs and photos:** read with Tesseract OCR in the languages you give, for example Arabic, Urdu and
+  English (`brew install tesseract tesseract-lang`).
+- **Source, date and link:** a `<file>.json` next to each document can give them; otherwise the file name and date
+  are used.
+
 ## Authors
 
 **Muzammal Hussain**

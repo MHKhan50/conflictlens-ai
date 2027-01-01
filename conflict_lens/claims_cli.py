@@ -12,19 +12,28 @@ from . import claims as C
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="conflict_lens.claims_cli")
-    ap.add_argument("reports", type=Path, nargs="+", help="CSV/JSON of reports or saved RSS/Atom files")
+    ap.add_argument("reports", type=Path, nargs="+",
+                    help="CSV/JSON of reports, saved RSS/Atom files, or folders of PDF, Word, text and image files")
+    ap.add_argument("--ocr-lang", default="eng", help="Tesseract languages for scans and images, e.g. ara+urd+eng")
     ap.add_argument("--names", type=Path, help="text file of private names to mask, one per line")
     ap.add_argument("--out", type=Path, default=Path("out"))
     ap.add_argument("--docx", action="store_true")
+    ap.add_argument("--page", action="store_true", help="also write a researcher's page of the cards (cards.html)")
     ap.add_argument("--ledger", type=Path, help="shared claims ledger (JSON) with SentinelAid and the other tool")
     ap.add_argument("--pdf", action="store_true", help="also write the research brief as PDF")
     a = ap.parse_args(argv)
-    reports = [r for p in a.reports for r in C.read_reports(p)]
+    from .documents import read_folder
+
+    reports = [r for p in a.reports for r in (read_folder(p, a.ocr_lang) if p.is_dir() else C.read_reports(p))]
     names = a.names.read_text(encoding="utf-8").split("\n") if a.names else None
     names = [n.strip() for n in names or [] if n.strip()]
     cs = C.cards(reports, names)
     a.out.mkdir(parents=True, exist_ok=True)
     (a.out / "cards.json").write_text(json.dumps(cs, indent=1, ensure_ascii=False), encoding="utf-8")
+    if a.page:
+        from .page import research_page
+
+        (a.out / "cards.html").write_text(research_page(cs), encoding="utf-8")
     if a.ledger:
         from . import ledger as L
 
