@@ -1,0 +1,10 @@
+[
+ {"source": "Local Bulletin", "date": "2026-05-14", "url": "https://example.org/bulletin/1",
+  "text": "Residents said 12 civilians were killed in Rivertown on Monday when the market was shelled."},
+ {"source": "Wire One", "date": "2026-05-14", "url": "https://example.org/wire/1",
+  "text": "According to Local Bulletin, 12 civilians were killed in Rivertown on Monday when the market was shelled."},
+ {"source": "Hospital Office", "date": "2026-05-15", "url": "https://example.org/hospital/1",
+  "text": "The hospital office said 19 people were killed in Rivertown after the market shelling."},
+ {"source": "Ministry", "date": "2026-05-15", "url": "https://example.org/ministry/1",
+  "text": "The ministry denied that civilians were killed in Rivertown market shelling."}
+]
