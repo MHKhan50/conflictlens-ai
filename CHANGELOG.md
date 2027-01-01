@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `--images`: picture dates, GPS and re-used pictures.
+- `--treaties`: treaty claims checked by TreatyVerify.
+- `principles.json` for SentinelAid's IHL section.
 - Figures read from Arabic, Persian, Urdu, Turkish, Russian, Ukrainian and French reports.
 - `--page`: a researcher's page of claim cards with filters, search and notes; folders of PDF, Word, scans and photos with OCR.
 - `--ledger`: one shared claims ledger with SentinelAid, ConflictLens and MENA verification; the same claim is counted once and disagreements are marked.

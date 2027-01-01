@@ -324,3 +324,22 @@ Counts of people killed, injured and displaced are also read from reports in Ara
 Russian, Ukrainian and French. Arabic-Indic and Persian digits are converted and words for thousand and million
 applied; each claim keeps the sentence in its original words so a reader of the language can check it. The keyword
 lists in `figures_ml.py` are open to correction by native speakers.
+
+## Pictures
+
+`--images` checks the pictures in report folders on this computer: camera date and GPS when present, and the same
+picture appearing in several places (a small perceptual fingerprint). With `--image-archive old_folder`, a picture
+that also appears in older material is marked as possibly re-used. The steps of a manual reverse image search are
+listed; no picture is uploaded anywhere.
+
+## Treaty claims through TreatyVerify
+
+`--treaties` sends sentences naming the PTBT, NPT, CTBT or TPNW to TreatyVerify (`TREATYVERIFY_CMD`, with
+`--treaty-data` pointing to its built records); each comes back supported, contradicted or insufficient evidence
+with the record used, in `treaty_claims.md`.
+
+## IHL principles for SentinelAid
+
+Every run writes `principles.json`: the research tags (distinction, proportionality, precaution, medical
+protection, humanitarian access) each claim touches. They are never legal findings. SentinelAid adds them to its
+brief with `--ihl`.

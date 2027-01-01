@@ -21,6 +21,13 @@ def main(argv=None) -> int:
     ap.add_argument("--page", action="store_true", help="also write a researcher's page of the cards (cards.html)")
     ap.add_argument("--ledger", type=Path, help="shared claims ledger (JSON) with SentinelAid and the other tool")
     ap.add_argument("--pdf", action="store_true", help="also write the research brief as PDF")
+    ap.add_argument("--treaties", action="store_true", help="check treaty claims with TreatyVerify (set "
+                    "TREATYVERIFY_CMD to its treatyverify command)")
+    ap.add_argument("--treaty-data", default="", help="TreatyVerify's data/processed folder")
+    ap.add_argument("--images", action="store_true", help="also check pictures in the report folders: camera date, "
+                    "GPS, the same picture in several places (pictures.md)")
+    ap.add_argument("--image-archive", type=Path, action="append", default=[],
+                    help="older picture folder, to catch old pictures re-used")
     a = ap.parse_args(argv)
     from .documents import read_folder
 
@@ -30,6 +37,24 @@ def main(argv=None) -> int:
     cs = C.cards(reports, names)
     a.out.mkdir(parents=True, exist_ok=True)
     (a.out / "cards.json").write_text(json.dumps(cs, indent=1, ensure_ascii=False), encoding="utf-8")
+    (a.out / "principles.json").write_text(json.dumps([p for p in C.principle_tags(cs) if p["principles"]], indent=1,
+                                                      ensure_ascii=False), encoding="utf-8")
+    if a.treaties:
+        from . import treaties as TV
+
+        rows = TV.sentences_with_treaties(reports)
+        res = TV.check(rows, data_dir=a.treaty_data)
+        if res is None:
+            print(f"treaties: {len(rows)} treaty sentences; TreatyVerify not set up (TREATYVERIFY_CMD), not checked")
+        else:
+            (a.out / "treaty_claims.md").write_text(TV.markdown(res), encoding="utf-8")
+            print(f"treaties: {len(res)} claims checked by TreatyVerify")
+    if a.images:
+        from . import images as IM
+
+        res = IM.scan([p for p in a.reports if p.is_dir()], a.image_archive)
+        (a.out / "pictures.md").write_text(IM.markdown(res), encoding="utf-8")
+        print(f"pictures: {len(res['images'])} read, {len(res['same_picture'])} groups of the same picture")
     if a.page:
         from .page import research_page
 
