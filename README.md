@@ -317,3 +317,10 @@ python -m conflict_lens.claims_cli reports.csv saved_feed.xml --names private_na
 - questions about positions, movements or targets are declined by `refuse_operational`
 
 For research only; it gives no operational advice.
+
+## Reports in other languages
+
+Counts of people killed, injured and displaced are also read from reports in Arabic, Persian, Urdu, Turkish,
+Russian, Ukrainian and French. Arabic-Indic and Persian digits are converted and words for thousand and million
+applied; each claim keeps the sentence in its original words so a reader of the language can check it. The keyword
+lists in `figures_ml.py` are open to correction by native speakers.
