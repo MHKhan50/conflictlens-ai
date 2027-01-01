@@ -285,6 +285,18 @@ A folder of PDF, Word, text and image files can be read directly:
 - **Source, date and link:** a `<file>.json` next to each document can give them; otherwise the file name and date
   are used.
 
+
+## Use it as an MCP server
+
+MCP (Model Context Protocol) is the open standard agents and AI apps use to find and call each other's tools.
+`conflictlens-mcp` (or `python -m conflict_lens.mcp_server`) starts conflict_lens as an MCP server over stdio, with no extra packages:
+its commands become tools that MUAVİN, other agents, or any MCP client can call. Commands that serve, send, publish
+or delete are not offered, so a person still takes those steps. A client configuration looks like:
+
+```json
+{"mcpServers": {"conflictlens": {"command": "conflictlens-mcp"}}}
+```
+
 ## Authors
 
 **Muzammal Hussain**

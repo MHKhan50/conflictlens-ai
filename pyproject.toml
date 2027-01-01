@@ -14,6 +14,7 @@ dependencies = ["streamlit>=1.36,<2.0","requests>=2.31,<3.0","python-dotenv>=1.0
 
 [project.scripts]
 conflictlens = "conflict_lens.claims_cli:main"
+conflictlens-mcp = "conflict_lens.mcp_server:main"
 
 [tool.setuptools.packages.find]
 include = ["conflict_lens*"]

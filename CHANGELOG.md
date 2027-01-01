@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- MCP server (`conflictlens-mcp`): the agent's commands as tools for other agents and MCP clients.
 - `--images`: picture dates, GPS and re-used pictures.
 - `--treaties`: treaty claims checked by TreatyVerify.
 - `principles.json` for SentinelAid's IHL section.
